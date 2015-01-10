@@ -49,3 +49,43 @@ When a System is created, the arc of entities is cloned and passed in during con
 ```
 
 When a new Entity is created/assigned the Systems that subscribe to those same Components will receive the Eid, this prevents having to traverse and check the main Entity array each frame cycle. Instead the System knows what Entities it's interested in and uses Eid information to fetch the specific entities. In a mutex design, it'd be best to abstract away the lower level locks, something such as Alter and View.
+
+
+
+### Messaging and propagation ###
+
+Alternative to the mutex and shared references design, Components could exist solely within Systems and be synced over some span of time via channels. This has some improvements, such as not needing to coordinate access via mutex, the Thread's stack contains all the data it will be working on, and data in general is compartmentalized. When two Systems are set to include the same Component(s) then either one System should be marked as read-only for that Component, or the Components should be synced between the two said Systems. At first this made the most sense to me but became hard to reason with, and unwieldy; I realized communication would drive the Systems and ultimately the Entities.
+
+Syncing Components between Systems is then a matter of communicating either the Component data as a whole, or the delta/change of the data as perhaps a function or some way to commute the value's change. Otherwise, the value would simply be overwritten when the Component is synced between Systems. In a Component marked read-only in one System and marked read-write in another, this is not a problem to simply overwrite the value in the read-only Component. Some Systems may only ever want the read value of a Component, so this is where this would shine.
+
+```rust
+enum Comm {
+    AddEnt(Entity),
+    AddComp(Eid,Comp), //ent add comp 
+    Update(Eid,Comp),
+    
+    RemoveComp(Eid,Comp), //ent remove comp
+    RemoveEnt(Eid),
+    Shutdown(String), //shutdown system, as called by the world-manager
+
+    Tick, //render tick, triggers next cycle for system
+}
+
+impl SystemManager {
+    /// updater is called by the world-manager when the System is spawned, it then listens to changes that occur in the Entity listing
+    pub fn updater (mut self, vs: Vec<Sys>) { //  vs is an immutable list of all the Systems, to communicate with
+        let mut chr = self.ch.recv();
+        while chr.is_ok() {
+            let comm = chr.unwrap();
+            match comm {
+                Comm::Update(eid,comp) => {
+                    self.with_ent(eid, |&:mut e| e.update_comp(comp)); //for now just swap the component out
+                    // todo: consider commuting component updates, impl callback for customization
+                },
+            }
+         }
+    }
+}
+```
+
+Messaging as the only means of managing Components becomes complicated when you expect Components to be written to from differing Systems. Which System's value is more pertinent, what if the value is stale in comparison to the current game's frame, this represents potentially lost data. As well, it becomes special-case territory when you need to handle a case such as Collision System pushing an Entity back from another collidable. I lean away from this lately, and even a hybrid of Mutex and Messaging where messaging means to update Components in some way.
