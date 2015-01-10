@@ -88,7 +88,7 @@ impl SystemManager {
 }
 ```
 
-Messaging as the only means of managing Components becomes complicated when you expect Components to be written to from differing Systems. Which System's value is more pertinent, what if the value is stale in comparison to the current game's frame, this represents potentially lost data. As well, it becomes special-case territory when you need to handle a case such as Collision System pushing an Entity back from another collidable. I lean away from this lately, and even a hybrid of Mutex and Messaging where messaging means to update Components in some way. A more appropriate method for Component updates would be commuting the value's change.
+Messaging as the only means of managing Components becomes complicated when you expect Components to be written to from differing Systems. Which System's value is more pertinent, what if the value is stale in comparison to the current game's frame, this represents potentially lost data. As well, it becomes special-case territory when you need to handle a case such as Collision System pushing an Entity back from another collidable. I lean away from this design lately, and even away from a hybrid of Mutex and Messaging where messaging is a means to update Components in some way. Perhaps a more appropriate method for Component updates would be commuting the value's change.
 
 ```rust
 // an additional Communication enum
@@ -120,4 +120,4 @@ impl SystemManager {
         self.signal_others(eid,Comp::Health(change_health),vs);
     }
 }
-````
+```
