@@ -96,7 +96,7 @@ enum Comm {
     Commute(Eid,Comp), // where comp is a Component with only the changed amount, not the current
 }
 
-// impl within SystemManager
+impl SystemManager {
     /// signal other sys that are interested in similar comps
     fn signal_others (&self, eid: Eid, c: &Comp, vs: &Vec<Sys>) {
         for sys in vs.iter() {
@@ -110,13 +110,14 @@ enum Comm {
     }
 
 // and handled by the System with something like...
-fn change_health (&mut self, change: u8) { // where change is something like -5 (like a damage hit)
-    self.with_ent(eid, |&:mut e| { 
-        let new_health = {if let Comp::Health(h) = e.get_comp(Comp::Health(_)) { h + change_health }}
-        e.update_comp(Comp::Health(new_health)));
+    fn change_health (&mut self, change: u8, vs: &Vec<Sys>) { // where change is something like -5 (like a damage hit)
+        self.with_ent(eid, |&:mut e| { 
+            let new_health = {if let Comp::Health(h) = e.get_comp(Comp::Health(_)) { h + change_health }}
+            e.update_comp(Comp::Health(new_health)));
+        }
+
+
+        self.signal_others(eid,Comp::Health(change_health),vs);
     }
-
-
-    self.signal_others(eid,Comp::Health(change_health));
 }
 ````
