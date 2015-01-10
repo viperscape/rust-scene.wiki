@@ -1,3 +1,3 @@
 Welcome to the rust-scene wiki!
 
-Check out research ideas, current thought here
+Check out research ideas, current thought [here](https://github.com/viperscape/rust-scene/wiki/Ideas)
