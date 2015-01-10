@@ -48,4 +48,4 @@ When a System is created, the arc of entities is cloned and passed in during con
     assert_eq!(aes[0].comps.read().unwrap()[0], Comp::Collision); 
 ```
 
-When a new Entity is created/assigned the Systems that subscribe to those same Components will receive the Eid, this prevents having to traverse and check the main Entity array each frame cycle.
+When a new Entity is created/assigned the Systems that subscribe to those same Components will receive the Eid, this prevents having to traverse and check the main Entity array each frame cycle. Instead the System knows what Entities it's interested in and uses Eid information to fetch the specific entities. In a mutex design, it'd be best to abstract away the lower level locks, something such as Alter and View.
