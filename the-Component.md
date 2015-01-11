@@ -24,5 +24,5 @@ impl Comp {
     }
 }
 
-asserteq!(Comp::Health(5).is(&Comp::Health(0)), true);
+assert_eq!(Comp::Health(5).is(&Comp::Health(0)), true);
 ```
